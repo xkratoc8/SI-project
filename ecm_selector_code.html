@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECM Selector - Interaktivní Poradce</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #208D9E;
+            --primary-dark: #1a6f7f;
+            --primary-light: #32b8c6;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --bg: #f5f7fa;
+            --surface: #ffffff;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --border: #ecf0f1;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: var(--text-light);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 2.5fr 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .sidebar-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-item:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-item strong {
+            display: block;
+            color: var(--text);
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .sidebar-item p {
+            font-size: 0.9em;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .main {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            font-weight: 400;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        .radio-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        .radio-item label {
+            margin: 0;
+            font-weight: 400;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1em;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .recommendations {
+            margin-top: 30px;
+        }
+
+        .rec-item {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .rec-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        .rec-item.low {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .rec-item.medium {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .rec-item.high {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+
+        .rec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .rec-name {
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .rec-score {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .rec-reason {
+            font-size: 0.95em;
+            opacity: 0.95;
+            line-height: 1.5;
+        }
+
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .detail-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 2em;
+            cursor: pointer;
+            color: var(--text-light);
+            background: none;
+            border: none;
+            padding: 0;
+            width: auto;
+        }
+
+        .modal-close:hover {
+            color: var(--text);
+        }
+
+        .detail-section {
+            margin: 20px 0;
+        }
+
+        .detail-section h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .detail-value {
+            color: var(--text-light);
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .badge.yes {
+            background: var(--success);
+        }
+
+        .badge.no {
+            background: var(--danger);
+        }
+
+        .badge.partial {
+            background: var(--warning);
+        }
+
+        .right-sidebar {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+
+        .right-sidebar h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .compare-btn {
+            background-color: var(--primary);
+            margin-top: 15px;
+            padding: 10px 15px;
+            font-size: 0.95em;
+        }
+
+        .comparison {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .comparison-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .comparison-card h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 1024px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar, .right-sidebar {
+                position: static;
+                top: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ECM Selector</h1>
+            <p class="subtitle">Interaktivní poradce pro výběr správného Enterprise Content Management systému</p>
+        </header>
+
+        <div class="layout">
+            <!-- Levý sidebar - Tipy -->
+            <div class="sidebar">
+                <h3>Tipy na výběr</h3>
+
+                <div class="sidebar-item">
+                    <strong>Co je ECM?</strong>
+                    <p>Enterprise Content Management je systém pro správu, automatizaci a archivaci firemních dokumentů a obsahu.</p>
+                </div>
+
+                <div class="sidebar-item">
+                    <strong>Cloud vs On-Prem</strong>
+                    <p><strong>Cloud:</strong> Nižší náklady, flexibilita. <strong>On-Prem:</strong> Plná kontrola, vyšší náklady.</p>
+                </div>
+
+                <div class="sidebar-item">
+                    <strong>Implementace</strong>
+                    <p>Typicky 3-6 měsíců. ROI zpravidla 6-12 měsíců.</p>
+                </div>
+
+                <div class="sidebar-item">
+                    <strong>Compliance</strong>
+                    <p>Všechna řešení splňují GDPR. Ověřte si audit logs a šifrování.</p>
+                </div>
+            </div>
+
+            <!-- Střední část - Formulář a doporučení -->
+            <div class="main">
+                <div id="formSection">
+                    <h2>Vyplňte své požadavky</h2>
+
+                    <div class="form-group">
+                        <label for="companySize">Velikost vaší firmy (počet zaměstnanců):</label>
+                        <select id="companySize">
+                            <option value="">-- Vyberte velikost --</option>
+                            <option value="small">Malá (1-50)</option>
+                            <option value="medium">Střední (50-500)</option>
+                            <option value="large">Velká (500-5000)</option>
+                            <option value="enterprise">Enterprise (5000+)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="users">Počet uživatelů ECM:</label>
+                        <input type="number" id="users" min="1" max="50000" value="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Primární funkce (vyberte alespoň jednu):</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="func-doc" value="document-management">
+                                <label for="func-doc">Správa dokumentů</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="func-workflow" value="workflow-automation">
+                                <label for="func-workflow">Workflow automatizace</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="func-compliance" value="compliance">
+                                <label for="func-compliance">Compliance</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="func-ocr" value="ocr-extraction">
+                                <label for="func-ocr">OCR/Data extraction</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="func-integration" value="integration">
+                                <label for="func-integration">Integrace s ERP</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="func-ai" value="ai-automation">
+                                <label for="func-ai">AI automatizace</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Preferovaný model nasazení:</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="deploy-cloud" name="deployment" value="cloud">
+                                <label for="deploy-cloud">Cloud (SaaS)</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="deploy-onprem" name="deployment" value="on-premise">
+                                <label for="deploy-onprem">On-Premise</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="deploy-hybrid" name="deployment" value="hybrid">
+                                <label for="deploy-hybrid">Hybridní</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="deploy-any" name="deployment" value="any" checked>
+                                <label for="deploy-any">Nevím / Není důležité</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget">Rozpočet (Kč za uživatele/měsíc):</label>
+                        <select id="budget">
+                            <option value="">-- Vyberte rozpočet --</option>
+                            <option value="low">Nízký (&lt;200 Kč)</option>
+                            <option value="medium">Střední (200-500 Kč)</option>
+                            <option value="high">Vysoký (&gt;500 Kč)</option>
+                            <option value="any">Není důležité</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="gdpr" checked>
+                            <label for="gdpr">Je GDPR compliance povinná?</label>
+                        </div>
+                    </div>
+
+                    <button onclick="getRecommendations()">Dostat doporučení</button>
+                </div>
+
+                <div id="recommendationsSection" style="display: none;">
+                    <h2>Doporučená řešení</h2>
+                    <div id="recommendationsList" class="recommendations"></div>
+                    <button onclick="resetForm()" style="margin-top: 20px; background-color: #95a5a6;">← Zpět na formulář</button>
+                </div>
+            </div>
+
+            <!-- Pravý sidebar - Srovnávač -->
+            <div class="right-sidebar">
+                <h3>Srovnávač</h3>
+                <p style="font-size: 0.9em; color: var(--text-light); margin-bottom: 15px;">Vyberte si 2-3 řešení k porovnání:</p>
+                <div id="compareList"></div>
+                <button class="compare-btn" onclick="showComparison()" style="display: none;" id="compareBtn">Porovnat vybraná</button>
+            </div>
+        </div>
+
+        <!-- Detail Modal -->
+        <div id="detailModal" class="detail-modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div id="detailContent"></div>
+            </div>
+        </div>
+
+        <!-- Comparison Section -->
+        <div id="comparisonSection" style="display: none; margin-top: 40px;">
+            <h2>Porovnání vybraných řešení</h2>
+            <div id="comparisonContent" class="comparison"></div>
+            <button onclick="document.getElementById('comparisonSection').style.display = 'none';" style="margin-top: 20px; background-color: #95a5a6;">Zavřít srovnání</button>
+        </div>
+    </div>
+
+    <script>
+        const ecmSolutions = {
+            'mfiles': {
+                name: 'M-Files',
+                focus: 'Knowledge Work Automation, AI-powered',
+                deployment: ['Cloud', 'On-Premise', 'Hybrid'],
+                priceRange: 'Premium',
+                pricePerUser: 'Custom (50-200+ Kč)',
+                features: {
+                    'document-management': true,
+                    'workflow-automation': true,
+                    'compliance': true,
+                    'ocr-extraction': true,
+                    'integration': true,
+                    'ai-automation': true
+                },
+                companySizeFit: ['Střední', 'Velká', 'Enterprise'],
+                useCase: 'Automatizace workflow, řízení obsahu, komplexní procesy',
+                caseStudy: 'Gartner Magic Quadrant 2024 Leader; 96% satisfaction rate',
+                gdpr: true
+            },
+            'sharepoint': {
+                name: 'Microsoft SharePoint',
+                focus: 'Cloud collaboration + basic DMS',
+                deployment: ['Cloud'],
+                priceRange: 'SaaS',
+                pricePerUser: '113-288 Kč',
+                features: {
+                    'document-management': true,
+                    'workflow-automation': false,
+                    'compliance': true,
+                    'ocr-extraction': false,
+                    'integration': true,
+                    'ai-automation': false
+                },
+                companySizeFit: ['Malá', 'Střední'],
+                useCase: 'Základní správa dokumentů, týmová spolupráce',
+                caseStudy: 'Maximální integrace s Microsoft 365',
+                gdpr: true
+            },
+            'docuware': {
+                name: 'DocuWare',
+                focus: 'Invoice processing, workflow automation',
+                deployment: ['Cloud'],
+                priceRange: 'Mid-range',
+                pricePerUser: '~280-810 Kč',
+                features: {
+                    'document-management': true,
+                    'workflow-automation': true,
+                    'compliance': true,
+                    'ocr-extraction': true,
+                    'integration': true,
+                    'ai-automation': false
+                },
+                companySizeFit: ['Střední', 'Velká'],
+                useCase: 'Automatizace faktur, schválení procesů, digitalizace',
+                caseStudy: 'Zaměřeno na invoice processing; širok použití v ČR',
+                gdpr: true
+            },
+            'elo': {
+                name: 'ELO Digital Office',
+                focus: 'Flexibilní DMS/ECM',
+                deployment: ['On-Premise', 'Cloud'],
+                priceRange: 'Mid-range',
+                pricePerUser: 'Na vyžádání',
+                features: {
+                    'document-management': true,
+                    'workflow-automation': true,
+                    'compliance': true,
+                    'ocr-extraction': true,
+                    'integration': true,
+                    'ai-automation': false
+                },
+                companySizeFit: ['Střední', 'Velká'],
+                useCase: 'Customizace, integrace s existujícími systémy',
+                caseStudy: 'Populární v České republice',
+                gdpr: true
+            },
+        };
+
+        let selectedForComparison = new Set();
+
+        function getRecommendations() {
+            const size = document.getElementById('companySize').value;
+            const users = parseInt(document.getElementById('users').value);
+            const budget = document.getElementById('budget').value;
+            const deployment = document.querySelector('input[name="deployment"]:checked').value;
+            const gdpr = document.getElementById('gdpr').checked;
+            
+            const features = [];
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                if (cb.id.startsWith('func-')) {
+                    features.push(cb.value);
+                }
+            });
+
+            if (!size) {
+                alert('Prosím vyberte velikost firmy');
+                return;
+            }
+
+            if (features.length === 0) {
+                alert('Prosím vyberte alespoň jednu funkci');
+                return;
+            }
+
+            const scores = {};
+            Object.entries(ecmSolutions).forEach(([id, solution]) => {
+                let score = 0;
+
+                // Shoda velikosti firmy
+                const sizeMap = { small: 'Malá', medium: 'Střední', large: 'Velká', enterprise: 'Enterprise' };
+                if (solution.companySizeFit.includes(sizeMap[size])) {
+                    score += 25;
+                }
+
+                // Shoda funkcí
+                features.forEach(feature => {
+                    if (solution.features[feature]) {
+                        score += 15;
+                    }
+                });
+
+                // Shoda modelu nasazení
+                if (deployment !== 'any') {
+                    const depMap = { cloud: 'Cloud', 'on-premise': 'On-Premise', hybrid: 'Hybrid' };
+                    if (solution.deployment.includes(depMap[deployment])) {
+                        score += 15;
+                    }
+                }
+
+                // Shoda ceny
+                if (budget !== '' && budget !== 'any') {
+                    if (budget === 'low' && solution.pricePerUser.includes('113-288') || solution.pricePerUser === 'Volné') {
+                        score += 15;
+                    } else if (budget === 'medium' && (solution.pricePerUser.includes('280') || solution.pricePerUser.includes('810') || solution.pricePerUser.includes('1590'))) {
+                        score += 15;
+                    } else if (budget === 'high' && (solution.pricePerUser.includes('Custom') || solution.pricePerUser === 'Na vyžádání')) {
+                        score += 15;
+                    }
+                }
+
+                // GDPR
+                if (gdpr && solution.gdpr) {
+                    score += 10;
+                }
+
+                scores[id] = score;
+            });
+
+            const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            
+            const html = sorted.slice(0, 5).map(([id, score]) => {
+                const solution = ecmSolutions[id];
+                let scoreClass = score < 40 ? 'low' : score < 70 ? 'medium' : 'high';
+                const percentage = score;
+
+                return `
+                    <div class="rec-item ${scoreClass}" onclick="showDetail('${id}')">
+                        <div class="rec-header">
+                            <div class="rec-name">${solution.name}</div>
+                            <div class="rec-score">${percentage}%</div>
+                        </div>
+                        <div class="rec-reason">${solution.focus}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('recommendationsList').innerHTML = html;
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('recommendationsSection').style.display = 'block';
+        }
+
+        function showDetail(solutionId) {
+            const solution = ecmSolutions[solutionId];
+            const featureNames = {
+                'document-management': 'Správa dokumentů',
+                'workflow-automation': 'Workflow automatizace',
+                'compliance': 'Compliance',
+                'ocr-extraction': 'OCR/Data extraction',
+                'integration': 'Integrace s ERP',
+                'ai-automation': 'AI automatizace'
+            };
+
+            const features = Object.entries(solution.features)
+                .map(([key, value]) => `
+                    <div class="detail-item">
+                        <span class="detail-label">${featureNames[key]}</span>
+                        <span class="detail-value">${value ? '<span class="badge yes">Ano</span>' : '<span class="badge no">Ne</span>'}</span>
+                    </div>
+                `).join('');
+
+            const html = `
+                <h2>${solution.name}</h2>
+                <div class="detail-section">
+                    <h4>📋 Popis</h4>
+                    <p>${solution.focus}</p>
+                </div>
+                <div class="detail-section">
+                    <h4>💰 Ceny</h4>
+                    <div class="detail-item">
+                        <span class="detail-label">Model</span>
+                        <span class="detail-value">${solution.deployment.join(', ')}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Cena/uživatel</span>
+                        <span class="detail-value">${solution.pricePerUser}</span>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h4>⚙️ Funkce</h4>
+                    ${features}
+                </div>
+                <div class="detail-section">
+                    <h4>🎯 Use Case</h4>
+                    <p>${solution.useCase}</p>
+                </div>
+                <div class="detail-section">
+                    <h4>📚 Case Study</h4>
+                    <p>${solution.caseStudy}</p>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button onclick="addToComparison('${solutionId}')" style="background-color: #27ae60;">✓ Přidat do srovnávače</button>
+                </div>
+            `;
+
+            document.getElementById('detailContent').innerHTML = html;
+            document.getElementById('detailModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+
+        function addToComparison(solutionId) {
+            selectedForComparison.add(solutionId);
+            updateCompareList();
+            closeModal();
+            
+            if (selectedForComparison.size > 1) {
+                document.getElementById('compareBtn').style.display = 'block';
+            }
+        }
+
+        function updateCompareList() {
+            const html = Array.from(selectedForComparison).map(id => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f5f5f5; border-radius: 6px; margin-bottom: 8px;">
+                    <span>${ecmSolutions[id].name}</span>
+                    <button onclick="removeFromComparison('${id}')" style="width: 30px; padding: 0; background: #e74c3c;">✕</button>
+                </div>
+            `).join('');
+
+            document.getElementById('compareList').innerHTML = html;
+        }
+
+        function removeFromComparison(solutionId) {
+            selectedForComparison.delete(solutionId);
+            updateCompareList();
+            if (selectedForComparison.size <= 1) {
+                document.getElementById('compareBtn').style.display = 'none';
+            }
+        }
+
+        function showComparison() {
+            const selected = Array.from(selectedForComparison);
+            const html = selected.map(id => {
+                const sol = ecmSolutions[id];
+                return `
+                    <div class="comparison-card">
+                        <h4>${sol.name}</h4>
+                        <div class="detail-section" style="margin: 0;">
+                            <p><strong>Zaměření:</strong> ${sol.focus}</p>
+                            <p><strong>Cena:</strong> ${sol.pricePerUser}</p>
+                            <p><strong>Model:</strong> ${sol.deployment.join(', ')}</p>
+                            <p><strong>Use case:</strong> ${sol.useCase}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('comparisonContent').innerHTML = html;
+            document.getElementById('comparisonSection').style.display = 'block';
+            window.scrollTo(0, document.getElementById('comparisonSection').offsetTop - 100);
+        }
+
+        function resetForm() {
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('recommendationsSection').style.display = 'none';
+            document.querySelector('form')?.reset();
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                modal.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
